@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ボランティア活動証明書 | イナズマフードGPXL 2026</title>
+  <script src="pdf-lib.min.js"></script>
+  <script src="fontkit.umd.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-serif;
+      background: #3a8fd6;
+      color: #e0e0e0;
+      min-height: 100vh;
+    }
+
+    .hero {
+      width: 100%;
+      max-height: 360px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero img {
+      width: 100%;
+      max-width: 960px;
+      height: auto;
+      display: block;
+    }
+
+    .main {
+      display: flex;
+      justify-content: center;
+      padding: 40px 24px 64px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #d0dce8;
+      border-radius: 12px;
+      padding: 40px;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    h1 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #1a2a40;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: #6b8aaa;
+      margin-bottom: 28px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: #4a6a8a;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      background: #f5f8fb;
+      border: 1px solid #d0dce8;
+      border-radius: 8px;
+      color: #1a2a40;
+      font-size: 16px;
+      margin-bottom: 20px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: #3a8fd6;
+    }
+
+    input[type="text"]::placeholder {
+      color: #a0b4c8;
+    }
+
+    .checkbox-group {
+      margin-bottom: 24px;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .checkbox-item input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border: 1px solid #d0dce8;
+      border-radius: 5px;
+      background: #f5f8fb;
+      cursor: pointer;
+      flex-shrink: 0;
+      position: relative;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .checkbox-item input[type="checkbox"]:checked {
+      background: #3a8fd6;
+      border-color: #3a8fd6;
+    }
+
+    .checkbox-item input[type="checkbox"]:checked::after {
+      content: '';
+      position: absolute;
+      left: 6px;
+      top: 2px;
+      width: 5px;
+      height: 10px;
+      border: solid #fff;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    .checkbox-item span {
+      margin-left: 10px;
+      font-size: 14px;
+      color: #2a3a50;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background: #3a8fd6;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    button:hover { opacity: 0.9; }
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .error {
+      color: #e04040;
+      font-size: 13px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 14px;
+      font-size: 14px;
+      color: #4a6a8a;
+    }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <img src="hero.png" alt="イナズマフードGPXL 2026">
+  </div>
+
+  <div class="main">
+    <div class="card">
+      <h1>ボランティア活動証明書</h1>
+      <p class="subtitle">以下を入力すると証明書PDFをダウンロードできます</p>
+
+      <form id="form">
+        <label for="name">氏名（フルネーム）</label>
+        <input type="text" id="name" placeholder="例：山田 太郎" required>
+
+        <label>活動日（該当する日をすべて選択）</label>
+        <div class="checkbox-group">
+          <label class="checkbox-item">
+            <input type="checkbox" name="dates" value="2026-05-23">
+            <span>2026年5月23日（土）</span>
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" name="dates" value="2026-05-24">
+            <span>2026年5月24日（日）</span>
+          </label>
+        </div>
+
+        <div class="error" id="error"></div>
+        <div class="loading" id="loading">PDF を生成中...</div>
+        <button type="submit" id="submit">PDF をダウンロード</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('form');
+    const nameInput = document.getElementById('name');
+    const errorDiv = document.getElementById('error');
+    const loadingDiv = document.getElementById('loading');
+    const submitBtn = document.getElementById('submit');
+
+    const fontBytesPromise = fetch('fonts/BIZUDPGothic-Regular.ttf').then(r => r.arrayBuffer());
+    const templateBytesPromise = fetch('template.pdf').then(r => r.arrayBuffer());
+
+    function getSelectedDates() {
+      const checked = document.querySelectorAll('input[name="dates"]:checked');
+      return Array.from(checked).map(cb => cb.value).sort();
+    }
+
+    function formatDates(dates) {
+      const parts = dates.map(d => {
+        const [y, m, day] = d.split('-').map(Number);
+        return { y, m, d: day };
+      });
+
+      if (parts.length === 1) {
+        const p = parts[0];
+        return `${p.y}年${p.m}月${p.d}日`;
+      }
+
+      const first = parts[0];
+      const days = parts.map(p => `${p.d}日`);
+      return `${first.y}年${first.m}月${days.join('・')}`;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorDiv.style.display = 'none';
+
+      const name = nameInput.value.trim();
+      const dates = getSelectedDates();
+
+      if (!name) {
+        showError('氏名を入力してください。');
+        return;
+      }
+      if (dates.length === 0) {
+        showError('活動日を1つ以上選択してください。');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      loadingDiv.style.display = 'block';
+      submitBtn.style.display = 'none';
+
+      try {
+        const [fontBytes, templateBytes] = await Promise.all([
+          fontBytesPromise,
+          templateBytesPromise,
+        ]);
+
+        const pdfDoc = await PDFLib.PDFDocument.load(templateBytes);
+        pdfDoc.registerFontkit(fontkit);
+
+        const font = await pdfDoc.embedFont(fontBytes);
+
+        const page = pdfDoc.getPages()[1]; // 2ページ目
+        const { width: pageWidth, height } = page.getSize();
+
+        // --- 名前の描画 ---
+        // ＿＿ bbox: (378.78, 159.80, 562.78, 182.80)
+        // 様 bbox: (569.10, 159.80, 592.10, 182.80)
+        const bgColor = PDFLib.rgb(254/255, 250/255, 239/255);
+        page.drawRectangle({
+          x: 375,
+          y: height - 185,
+          width: 220,
+          height: 28,
+          color: bgColor,
+          borderWidth: 0,
+        });
+
+        // 「名前 様」をページ中央にセンター配置
+        const nameFontSize = 23;
+        const fullNameText = `${name}　様`;
+        const fullNameWidth = font.widthOfTextAtSize(fullNameText, nameFontSize);
+        const nameX = (pageWidth - fullNameWidth) / 2;
+        const nameY = height - 159.80 - nameFontSize * 0.83;
+
+        page.drawText(fullNameText, {
+          x: nameX,
+          y: nameY,
+          size: nameFontSize,
+          font: font,
+          color: PDFLib.rgb(0, 0, 0),
+        });
+
+        // --- 活動日の描画 ---
+        // 「活動日：」の右端 x=191.25, bbox y: (412.43, 425.93)
+        const dateText = formatDates(dates);
+        const dateFontSize = 13.5;
+        const dateX = 193;
+        const dateY = height - 412.43 - dateFontSize * 0.83;
+
+        page.drawText(dateText, {
+          x: dateX,
+          y: dateY,
+          size: dateFontSize,
+          font: font,
+          color: PDFLib.rgb(0, 0, 0),
+        });
+
+        // PDF保存・ダウンロード
+        const pdfBytes = await pdfDoc.save();
+        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ボランティア証明書_${name}.pdf`;
+        a.click();
+
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        console.error(err);
+        showError('PDFの生成に失敗しました。もう一度お試しください。');
+      } finally {
+        submitBtn.disabled = false;
+        loadingDiv.style.display = 'none';
+        submitBtn.style.display = 'block';
+      }
+    });
+
+    function showError(msg) {
+      errorDiv.textContent = msg;
+      errorDiv.style.display = 'block';
+    }
+  </script>
+</body>
+</html>
